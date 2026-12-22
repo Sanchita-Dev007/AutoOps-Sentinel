@@ -3,13 +3,11 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-import json
 import time
 
 from src.log_generator import generate_production_logs
 from src.anomaly_detector import SentinelAnomalyDetector
 from src.rag_copilot import IncidentRAGCopilot
-from src.evaluator import run_rag_evaluation
 
 # 1. Page Configuration
 st.set_page_config(
@@ -383,5 +381,24 @@ with tab4:
 
     if st.button("Run Live RAG Evaluation (30 Samples)", type="primary"):
         with st.spinner("Evaluating FAISS retrieval hit rate & latency..."):
-            eval_results = run_rag_evaluation(num_samples=30)
-            st.json(eval_results)
+            eval_samples = anom_df.head(30) if len(anom_df) > 0 else scored_df.head(30)
+            latencies, sims, hits = [], [], 0
+            expected_map = {
+                "DB_Pool_Exhaustion": "db_connection_pool.md",
+                "Rate Limit Spike": "api_rate_limit_503.md",
+                "Memory Leak OOM": "memory_leak_oom.md",
+            }
+            for _, row in eval_samples.iterrows():
+                t0 = time.perf_counter()
+                res = copilot.generate_rca(row.to_dict())
+                latencies.append((time.perf_counter() - t0) * 1000)
+                sims.append(res.get("similarity_score", 0.0))
+                inc = row.get("incident_type", "")
+                if inc in expected_map and res.get("matched_runbook") == expected_map[inc]:
+                    hits += 1
+            st.json({
+                "samples_evaluated": len(eval_samples),
+                "rag_top1_hit_rate_pct": round((hits / max(len(eval_samples), 1)) * 100, 2),
+                "avg_cosine_similarity": round(float(np.mean(sims)), 4),
+                "avg_retrieval_latency_ms": round(float(np.mean(latencies)), 2),
+            })
