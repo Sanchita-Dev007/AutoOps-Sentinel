@@ -17,13 +17,19 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# 2. Custom Obsidian Dark CSS Polish
+# 2. Clean Obsidian Dark CSS (Exact Alignment + Fixed Sidebar & Tabs)
 st.markdown("""
 <style>
-    /* Global background & font */
     .stApp {
         background-color: #0B0F19;
         color: #F3F4F6;
+    }
+
+    /* Reduce extra top gap so Hero + KPI cards fit cleanly */
+    .block-container {
+        padding-top: 2rem !important;
+        padding-bottom: 2rem !important;
+        max-width: 1400px;
     }
 
     /* Sidebar dark obsidian match */
@@ -51,6 +57,8 @@ st.markdown("""
     button[data-baseweb="tab"] {
         color: #94A3B8 !important;
         font-weight: 500 !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
     }
     button[data-baseweb="tab"]:hover {
         color: #E2E8F0 !important;
@@ -60,17 +68,20 @@ st.markdown("""
         border-bottom-color: #60A5FA !important;
     }
 
-    /* KPI Card styling */
+    /* KPI Card styling — exact uniform height & alignment */
     .kpi-card {
         background: #111827;
         border: 1px solid #1E293B;
         border-radius: 10px;
         padding: 18px 20px;
-        height: 100%;
+        min-height: 118px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
     }
-    .kpi-card.blue { border-top: 3px solid #3B82F6; }
-    .kpi-card.red { border-top: 3px solid #EF4444; }
-    .kpi-card.green { border-top: 3px solid #10B981; }
+    .kpi-card.blue   { border-top: 3px solid #3B82F6; }
+    .kpi-card.red    { border-top: 3px solid #EF4444; }
+    .kpi-card.green  { border-top: 3px solid #10B981; }
     .kpi-card.purple { border-top: 3px solid #8B5CF6; }
 
     .kpi-label {
@@ -85,7 +96,7 @@ st.markdown("""
         font-size: 1.85rem;
         font-weight: 700;
         color: #F8FAFC;
-        line-height: 1.2;
+        line-height: 1.15;
     }
     .kpi-sub {
         font-size: 0.78rem;
@@ -98,12 +109,13 @@ st.markdown("""
         font-size: 2rem;
         font-weight: 800;
         color: #F8FAFC;
-        margin-bottom: 2px;
+        line-height: 1.2;
+        margin-bottom: 4px;
     }
     .hero-sub {
         font-size: 0.95rem;
         color: #94A3B8;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
     }
     .status-pill {
         display: inline-block;
@@ -115,6 +127,7 @@ st.markdown("""
         letter-spacing: 0.06em;
         padding: 5px 12px;
         border-radius: 999px;
+        white-space: nowrap;
     }
     .sidebar-section {
         font-size: 0.75rem;
@@ -124,6 +137,13 @@ st.markdown("""
         text-transform: uppercase;
         margin-top: 8px;
         margin-bottom: 4px;
+    }
+    .chart-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #F8FAFC;
+        margin-bottom: 8px;
+        white-space: nowrap;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -153,7 +173,7 @@ with st.sidebar:
     st.markdown("---")
     st.markdown('<div class="sidebar-section">ROI ESTIMATOR</div>', unsafe_allow_html=True)
     monthly_logs_m = st.slider("Monthly Prod Logs (Millions)", min_value=1, max_value=50, value=10, step=1)
-    cost_per_1k = 0.25  # $0.25 per 1,000 LLM calls
+    cost_per_1k = 0.25
 
     naive_cost = monthly_logs_m * 1000 * cost_per_1k
     sentinel_cost = naive_cost * contamination
@@ -168,12 +188,12 @@ scored_df, telemetry, detector = load_and_triage(num_records, contamination, int
 copilot = load_copilot()
 
 # 5. Hero Header
-col_title, col_badge = st.columns([4, 1.5])
+col_title, col_badge = st.columns([3.8, 1.8])
 with col_title:
     st.markdown('<div class="hero-title">AutoOps Sentinel</div>', unsafe_allow_html=True)
     st.markdown('<div class="hero-sub">Autonomous Two-Stage ML Triage &amp; Grounded RAG Incident Response Platform</div>', unsafe_allow_html=True)
 with col_badge:
-    st.markdown('<div style="text-align:right; margin-top:14px;"><span class="status-pill">SYSTEM OPERATIONAL • STAGE 1 + 2 ACTIVE</span></div>', unsafe_allow_html=True)
+    st.markdown('<div style="text-align:right; margin-top:12px;"><span class="status-pill">SYSTEM OPERATIONAL • STAGE 1 + 2 ACTIVE</span></div>', unsafe_allow_html=True)
 
 # 6. KPI Strip
 k1, k2, k3, k4 = st.columns(4)
@@ -218,7 +238,7 @@ with k4:
     </div>
     """, unsafe_allow_html=True)
 
-st.markdown("<br>", unsafe_allow_html=True)
+st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
 
 # 7. Main Tabs
 tab1, tab2, tab3, tab4 = st.tabs([
@@ -230,10 +250,10 @@ tab1, tab2, tab3, tab4 = st.tabs([
 
 # --- TAB 1: OBSERVABILITY OVERVIEW ---
 with tab1:
-    c_left, c_right = st.columns([2.2, 1])
+    c_left, c_right = st.columns([2.1, 1.15])
 
     with c_left:
-        st.markdown("#### API Latency Telemetry Stream (Anomaly Overlay)")
+        st.markdown('<div class="chart-title">API Latency Telemetry Stream (Anomaly Overlay)</div>', unsafe_allow_html=True)
         normal_df = scored_df[scored_df["predicted_anomaly"] == 0]
         anom_df = scored_df[scored_df["predicted_anomaly"] == 1]
 
@@ -256,16 +276,16 @@ with tab1:
             template="plotly_dark",
             paper_bgcolor="#0F172A",
             plot_bgcolor="#0F172A",
-            height=340,
-            margin=dict(l=20, r=20, t=30, b=20),
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+            height=330,
+            margin=dict(l=20, r=20, t=42, b=20),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
             xaxis_title="",
             yaxis_title="Latency (ms)"
         )
-        st.plotly_chart(fig_line, use_container_width=True)
+        st.plotly_chart(fig_line, use_container_width=True, config={"displayModeBar": False})
 
     with c_right:
-        st.markdown("#### Incident Signature Breakdown")
+        st.markdown('<div class="chart-title">Incident Signature Breakdown</div>', unsafe_allow_html=True)
         if "incident_type" in anom_df.columns and len(anom_df) > 0:
             counts = anom_df["incident_type"].value_counts().reset_index()
             counts.columns = ["Incident", "Count"]
@@ -285,17 +305,17 @@ with tab1:
                 template="plotly_dark",
                 paper_bgcolor="#0F172A",
                 plot_bgcolor="#0F172A",
-                height=340,
+                height=330,
                 showlegend=False,
-                margin=dict(l=10, r=45, t=20, b=20),
+                margin=dict(l=10, r=42, t=20, b=20),
                 xaxis_title="",
                 yaxis_title=""
             )
-            st.plotly_chart(fig_bar, use_container_width=True)
+            st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False})
         else:
             st.info("No anomalies flagged in current window.")
 
-    st.markdown("#### Priority Incident Queue (Top Flagged Events)")
+    st.markdown('<div class="chart-title" style="margin-top:8px;">Priority Incident Queue (Top Flagged Events)</div>', unsafe_allow_html=True)
     queue_cols = [c for c in ["log_id", "timestamp", "endpoint", "status_code", "latency_ms", "cpu_usage", "memory_mb", "anomaly_score", "incident_type"] if c in anom_df.columns]
     st.dataframe(
         anom_df[queue_cols].sort_values("anomaly_score", ascending=False).head(15),
@@ -385,8 +405,8 @@ with tab4:
             latencies, sims, hits = [], [], 0
             expected_map = {
                 "DB_Pool_Exhaustion": "db_connection_pool.md",
-                "Rate Limit Spike": "api_rate_limit_503.md",
-                "Memory Leak OOM": "memory_leak_oom.md",
+                "Rate_Limit_Spike": "api_rate_limit_503.md",
+                "Memory_Leak_OOM": "memory_leak_oom.md",
             }
             for _, row in eval_samples.iterrows():
                 t0 = time.perf_counter()
