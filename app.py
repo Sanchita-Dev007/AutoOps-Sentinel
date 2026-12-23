@@ -11,13 +11,13 @@ from src.rag_copilot import IncidentRAGCopilot
 
 # 1. Page Configuration
 st.set_page_config(
-    page_title="AutoOps Sentinel | AI Observability",
+    page_title="AutoOps Sentinel | Autonomous AI Observability",
     page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# 2. Clean Obsidian Dark CSS (Exact Alignment + Fixed Sidebar & Tabs)
+# 2. Clean Obsidian Dark CSS
 st.markdown("""
 <style>
     .stApp {
@@ -25,11 +25,10 @@ st.markdown("""
         color: #F3F4F6;
     }
 
-    /* Reduce extra top gap so Hero + KPI cards fit cleanly */
     .block-container {
         padding-top: 2rem !important;
         padding-bottom: 2rem !important;
-        max-width: 1400px;
+        max-width: 1450px;
     }
 
     /* Sidebar dark obsidian match */
@@ -68,7 +67,7 @@ st.markdown("""
         border-bottom-color: #60A5FA !important;
     }
 
-    /* KPI Card styling — exact uniform height & alignment */
+    /* KPI Card styling */
     .kpi-card {
         background: #111827;
         border: 1px solid #1E293B;
@@ -248,15 +247,16 @@ tab1, tab2, tab3, tab4 = st.tabs([
     "System Evaluation & Benchmarks"
 ])
 
-# --- TAB 1: OBSERVABILITY OVERVIEW ---
+# --- TAB 1: OBSERVABILITY OVERVIEW (2x2 GRID) ---
 with tab1:
-    c_left, c_right = st.columns([2.1, 1.15])
+    normal_df = scored_df[scored_df["predicted_anomaly"] == 0]
+    anom_df = scored_df[scored_df["predicted_anomaly"] == 1]
 
-    with c_left:
+    # Row 1: API Latency Stream + Incident Signature Breakdown
+    r1_left, r1_right = st.columns([2.1, 1.15])
+
+    with r1_left:
         st.markdown('<div class="chart-title">API Latency Telemetry Stream (Anomaly Overlay)</div>', unsafe_allow_html=True)
-        normal_df = scored_df[scored_df["predicted_anomaly"] == 0]
-        anom_df = scored_df[scored_df["predicted_anomaly"] == 1]
-
         fig_line = go.Figure()
         fig_line.add_trace(go.Scatter(
             x=normal_df.index,
@@ -277,14 +277,14 @@ with tab1:
             paper_bgcolor="#0F172A",
             plot_bgcolor="#0F172A",
             height=330,
-            margin=dict(l=20, r=20, t=42, b=20),
+            margin=dict(l=20, r=20, t=42, b=35),
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
-            xaxis_title="",
+            xaxis_title="Log Sequence Index",
             yaxis_title="Latency (ms)"
         )
-        st.plotly_chart(fig_line, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig_line, use_container_width=True, config={"displayModeBar": True})
 
-    with c_right:
+    with r1_right:
         st.markdown('<div class="chart-title">Incident Signature Breakdown</div>', unsafe_allow_html=True)
         if "incident_type" in anom_df.columns and len(anom_df) > 0:
             counts = anom_df["incident_type"].value_counts().reset_index()
@@ -307,21 +307,57 @@ with tab1:
                 plot_bgcolor="#0F172A",
                 height=330,
                 showlegend=False,
-                margin=dict(l=10, r=42, t=20, b=20),
-                xaxis_title="",
+                margin=dict(l=10, r=45, t=20, b=35),
+                xaxis_title="Count",
                 yaxis_title=""
             )
-            st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": True})
         else:
             st.info("No anomalies flagged in current window.")
 
-    st.markdown('<div class="chart-title" style="margin-top:8px;">Priority Incident Queue (Top Flagged Events)</div>', unsafe_allow_html=True)
-    queue_cols = [c for c in ["log_id", "timestamp", "endpoint", "status_code", "latency_ms", "cpu_usage", "memory_mb", "anomaly_score", "incident_type"] if c in anom_df.columns]
-    st.dataframe(
-        anom_df[queue_cols].sort_values("anomaly_score", ascending=False).head(15),
-        use_container_width=True,
-        hide_index=True
-    )
+    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+
+    # Row 2: Compute Saturation Map (CPU vs Memory) + Priority Incident Queue
+    r2_left, r2_right = st.columns([1.2, 2.0])
+
+    with r2_left:
+        st.markdown('<div class="chart-title">Compute Saturation Map (CPU vs Memory)</div>', unsafe_allow_html=True)
+        fig_sat = go.Figure()
+        fig_sat.add_trace(go.Scatter(
+            x=normal_df["cpu_usage"],
+            y=normal_df["memory_mb"],
+            mode="markers",
+            name="Normal",
+            marker=dict(color="#475569", size=5, opacity=0.55)
+        ))
+        fig_sat.add_trace(go.Scatter(
+            x=anom_df["cpu_usage"],
+            y=anom_df["memory_mb"],
+            mode="markers",
+            name="Anomaly",
+            marker=dict(color="#EF4444", size=7, line=dict(color="#FCA5A5", width=0.8))
+        ))
+        fig_sat.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="#0F172A",
+            plot_bgcolor="#0F172A",
+            height=330,
+            margin=dict(l=20, r=20, t=30, b=35),
+            legend=dict(orientation="v", yanchor="top", y=0.98, xanchor="right", x=0.98),
+            xaxis_title="CPU Usage (%)",
+            yaxis_title="Memory (MB)"
+        )
+        st.plotly_chart(fig_sat, use_container_width=True, config={"displayModeBar": True})
+
+    with r2_right:
+        st.markdown('<div class="chart-title">Priority Incident Queue (Top Critical Events)</div>', unsafe_allow_html=True)
+        queue_cols = [c for c in ["log_id", "endpoint", "status_code", "latency_ms", "cpu_usage", "memory_mb", "anomaly_score", "incident_type"] if c in anom_df.columns]
+        st.dataframe(
+            anom_df[queue_cols].sort_values("anomaly_score", ascending=False).head(15),
+            use_container_width=True,
+            hide_index=True,
+            height=330
+        )
 
 # --- TAB 2: LIVE INCIDENT SIMULATOR ---
 with tab2:
