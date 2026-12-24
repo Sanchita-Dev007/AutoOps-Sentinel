@@ -17,7 +17,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# 2. Clean Obsidian Dark CSS (Fixes white header, dim tabs, and sidebar delta pill)
+# 2. Clean Obsidian Dark CSS
 st.markdown("""
 <style>
     /* Completely remove Streamlit's white top header bar & toolbar */
@@ -74,23 +74,24 @@ st.markdown("""
         border-color: #334155 !important;
     }
 
-    /* Bright, high-contrast tabs */
-    button[data-baseweb="tab"] {
-        color: #CBD5E1 !important;
+    /* Bright, high-contrast tabs (targets inner text & overrides Streamlit defaults) */
+    div[data-testid="stTabs"] button[role="tab"],
+    div[data-testid="stTabs"] button[role="tab"] * {
+        color: #E2E8F0 !important;
+        opacity: 1 !important;
         font-weight: 600 !important;
         font-size: 0.95rem !important;
-        padding-top: 10px !important;
-        padding-bottom: 10px !important;
     }
-    button[data-baseweb="tab"]:hover {
+    div[data-testid="stTabs"] button[role="tab"]:hover,
+    div[data-testid="stTabs"] button[role="tab"]:hover * {
         color: #FFFFFF !important;
     }
-    button[data-baseweb="tab"][aria-selected="true"] {
+    div[data-testid="stTabs"] button[role="tab"][aria-selected="true"],
+    div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {
         color: #60A5FA !important;
-        border-bottom: 2px solid #60A5FA !important;
     }
-    button[data-baseweb="tab"] p {
-        color: inherit !important;
+    div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+        border-bottom: 2px solid #60A5FA !important;
     }
 
     /* KPI Card styling */
