@@ -1,4 +1,4 @@
-import streamlit as st
+\import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
@@ -17,10 +17,10 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# 2. Clean Obsidian Dark CSS
+# 2. Complete Obsidian Dark CSS (Eliminates all white boxes, dim tabs & labels)
 st.markdown("""
 <style>
-    /* Completely remove Streamlit's white top header bar & toolbar */
+    /* Remove Streamlit's default top header bar & toolbar */
     header[data-testid="stHeader"],
     div[data-testid="stToolbar"],
     div[data-testid="stDecoration"] {
@@ -46,6 +46,58 @@ st.markdown("""
     }
     [data-testid="stSidebar"] * {
         color: #E2E8F0;
+    }
+
+    /* Fix all widget labels (Select Flagged Log ID, Select Incident Preset, etc.) */
+    label, [data-testid="stWidgetLabel"] p {
+        color: #CBD5E1 !important;
+        font-weight: 500 !important;
+    }
+
+    /* Fix white Selectbox / Dropdowns */
+    div[data-baseweb="select"] > div {
+        background-color: #161F30 !important;
+        border: 1px solid #334155 !important;
+        color: #F8FAFC !important;
+    }
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] svg {
+        color: #F8FAFC !important;
+        fill: #F8FAFC !important;
+    }
+    ul[role="listbox"] {
+        background-color: #111827 !important;
+        border: 1px solid #334155 !important;
+    }
+    ul[role="listbox"] li {
+        color: #F8FAFC !important;
+        background-color: #111827 !important;
+    }
+    ul[role="listbox"] li:hover {
+        background-color: #1E293B !important;
+    }
+
+    /* Fix white st.json viewer */
+    div[data-testid="stJson"],
+    div[data-testid="stJson"] > div,
+    .react-json-view {
+        background-color: #111827 !important;
+        border: 1px solid #1E293B !important;
+        border-radius: 10px !important;
+        padding: 12px !important;
+        color: #E2E8F0 !important;
+    }
+    div[data-testid="stJson"] span {
+        color: #E2E8F0 !important;
+    }
+
+    /* Fix white inline code badges (e.g., db_connection_pool.md, 0.5897) */
+    code {
+        background-color: #1E293B !important;
+        color: #60A5FA !important;
+        border: 1px solid #334155 !important;
+        padding: 2px 6px !important;
+        border-radius: 6px !important;
     }
 
     /* Fix white delta pill under Estimated Monthly Savings */
@@ -74,10 +126,10 @@ st.markdown("""
         border-color: #334155 !important;
     }
 
-    /* Bright, high-contrast tabs (targets inner text & overrides Streamlit defaults) */
+    /* Bright, high-contrast tabs */
     div[data-testid="stTabs"] button[role="tab"],
     div[data-testid="stTabs"] button[role="tab"] * {
-        color: #E2E8F0 !important;
+        color: #CBD5E1 !important;
         opacity: 1 !important;
         font-weight: 600 !important;
         font-size: 0.95rem !important;
