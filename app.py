@@ -17,54 +17,80 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# 2. Clean Obsidian Dark CSS
+# 2. Clean Obsidian Dark CSS (Fixes white header, dim tabs, and sidebar delta pill)
 st.markdown("""
 <style>
+    /* Completely remove Streamlit's white top header bar & toolbar */
+    header[data-testid="stHeader"],
+    div[data-testid="stToolbar"],
+    div[data-testid="stDecoration"] {
+        display: none !important;
+        height: 0 !important;
+    }
+
     .stApp {
-        background-color: #0B0F19;
-        color: #F3F4F6;
+        background-color: #0B0F19 !important;
+        color: #F8FAFC !important;
     }
 
     .block-container {
-        padding-top: 2rem !important;
+        padding-top: 1.8rem !important;
         padding-bottom: 2rem !important;
         max-width: 1450px;
     }
 
     /* Sidebar dark obsidian match */
     [data-testid="stSidebar"] {
-        background-color: #0E1420;
+        background-color: #0E1420 !important;
         border-right: 1px solid #1E293B;
     }
     [data-testid="stSidebar"] * {
         color: #E2E8F0;
     }
 
+    /* Fix white delta pill under Estimated Monthly Savings */
+    [data-testid="stMetricDelta"] {
+        background-color: rgba(16, 185, 129, 0.16) !important;
+        border: 1px solid rgba(16, 185, 129, 0.45) !important;
+        color: #34D399 !important;
+        padding: 3px 10px !important;
+        border-radius: 999px !important;
+        width: fit-content !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stMetricDelta"] svg {
+        fill: #34D399 !important;
+    }
+
     /* Fix white number_input box (Simulation Seed) */
     [data-testid="stNumberInput"] input {
         background-color: #161F30 !important;
-        color: #F3F4F6 !important;
+        color: #F8FAFC !important;
         border: 1px solid #334155 !important;
     }
     [data-testid="stNumberInput"] button {
         background-color: #1E293B !important;
-        color: #F3F4F6 !important;
+        color: #F8FAFC !important;
         border-color: #334155 !important;
     }
 
-    /* High-contrast tabs */
+    /* Bright, high-contrast tabs */
     button[data-baseweb="tab"] {
-        color: #94A3B8 !important;
-        font-weight: 500 !important;
-        padding-top: 8px !important;
-        padding-bottom: 8px !important;
+        color: #CBD5E1 !important;
+        font-weight: 600 !important;
+        font-size: 0.95rem !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
     }
     button[data-baseweb="tab"]:hover {
-        color: #E2E8F0 !important;
+        color: #FFFFFF !important;
     }
     button[data-baseweb="tab"][aria-selected="true"] {
         color: #60A5FA !important;
-        border-bottom-color: #60A5FA !important;
+        border-bottom: 2px solid #60A5FA !important;
+    }
+    button[data-baseweb="tab"] p {
+        color: inherit !important;
     }
 
     /* KPI Card styling */
@@ -99,7 +125,7 @@ st.markdown("""
     }
     .kpi-sub {
         font-size: 0.78rem;
-        color: #64748B;
+        color: #94A3B8;
         margin-top: 6px;
     }
 
@@ -118,8 +144,8 @@ st.markdown("""
     }
     .status-pill {
         display: inline-block;
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(16, 185, 129, 0.4);
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.45);
         color: #34D399;
         font-size: 0.72rem;
         font-weight: 600;
@@ -276,9 +302,12 @@ with tab1:
             template="plotly_dark",
             paper_bgcolor="#0F172A",
             plot_bgcolor="#0F172A",
+            font=dict(color="#E2E8F0"),
             height=330,
             margin=dict(l=20, r=20, t=42, b=35),
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(color="#E2E8F0")),
+            xaxis=dict(color="#CBD5E1", gridcolor="rgba(148,163,184,0.15)", title_font=dict(color="#E2E8F0"), tickfont=dict(color="#CBD5E1")),
+            yaxis=dict(color="#CBD5E1", gridcolor="rgba(148,163,184,0.15)", title_font=dict(color="#E2E8F0"), tickfont=dict(color="#CBD5E1")),
             xaxis_title="Log Sequence Index",
             yaxis_title="Latency (ms)"
         )
@@ -300,14 +329,17 @@ with tab1:
                 color="Incident",
                 color_discrete_sequence=["#3B82F6", "#F59E0B", "#EF4444"]
             )
-            fig_bar.update_traces(textposition="outside", cliponaxis=False)
+            fig_bar.update_traces(textposition="outside", cliponaxis=False, textfont=dict(color="#F8FAFC"))
             fig_bar.update_layout(
                 template="plotly_dark",
                 paper_bgcolor="#0F172A",
                 plot_bgcolor="#0F172A",
+                font=dict(color="#E2E8F0"),
                 height=330,
                 showlegend=False,
                 margin=dict(l=10, r=45, t=20, b=35),
+                xaxis=dict(color="#CBD5E1", gridcolor="rgba(148,163,184,0.15)", title_font=dict(color="#E2E8F0"), tickfont=dict(color="#CBD5E1")),
+                yaxis=dict(color="#CBD5E1", tickfont=dict(color="#E2E8F0")),
                 xaxis_title="Count",
                 yaxis_title=""
             )
@@ -341,9 +373,12 @@ with tab1:
             template="plotly_dark",
             paper_bgcolor="#0F172A",
             plot_bgcolor="#0F172A",
+            font=dict(color="#E2E8F0"),
             height=330,
             margin=dict(l=20, r=20, t=30, b=35),
-            legend=dict(orientation="v", yanchor="top", y=0.98, xanchor="right", x=0.98),
+            legend=dict(orientation="v", yanchor="top", y=0.98, xanchor="right", x=0.98, font=dict(color="#E2E8F0")),
+            xaxis=dict(color="#CBD5E1", gridcolor="rgba(148,163,184,0.15)", title_font=dict(color="#E2E8F0"), tickfont=dict(color="#CBD5E1")),
+            yaxis=dict(color="#CBD5E1", gridcolor="rgba(148,163,184,0.15)", title_font=dict(color="#E2E8F0"), tickfont=dict(color="#CBD5E1")),
             xaxis_title="CPU Usage (%)",
             yaxis_title="Memory (MB)"
         )
